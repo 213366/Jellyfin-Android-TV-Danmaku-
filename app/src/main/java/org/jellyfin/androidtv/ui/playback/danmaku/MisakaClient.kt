@@ -33,6 +33,8 @@ class MisakaClient(okHttpClient: OkHttpClient) {
         val typeDescription: String,
         val type: String,
         val episodes: List<EpisodeResult>,
+        val isParallelResult: Boolean = false,
+        val parallelYear: Int? = null,
     )
 
     data class EpisodeResult(
@@ -129,6 +131,8 @@ class MisakaClient(okHttpClient: OkHttpClient) {
                         typeDescription = anime.optString("typeDescription"),
                         type = anime.optString("type"),
                         episodes = episodes,
+                        isParallelResult = anime.optBoolean("isParallelResult", false),
+                        parallelYear = anime.optInt("parallelYear", 0).takeIf { year -> year > 0 },
                     ),
                 )
             }

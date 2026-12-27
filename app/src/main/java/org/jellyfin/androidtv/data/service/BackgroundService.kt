@@ -139,6 +139,11 @@ class BackgroundService(
 		_enabled.value = false
 	}
 
+	/** Restore the backdrop layer after the fullscreen video surface has been closed. */
+	fun enable() {
+		_enabled.value = true
+	}
+
 	internal fun update() {
 		val now = Instant.now().toEpochMilli()
 		if (lastBackgroundTimerUpdate > now - TRANSITION_DURATION.inWholeMilliseconds)

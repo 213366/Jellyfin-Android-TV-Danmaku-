@@ -1356,6 +1356,9 @@ public class CustomPlaybackOverlayFragment extends Fragment implements LiveTvGui
     public void closePlayer() {
         if (navigating) return;
         navigating = true;
+        // The player disables the shared backdrop layer in onCreate(). Restore it before
+        // navigating back so the destination still has its background, not just foreground views.
+        backgroundService.getValue().enable();
 
         if (navigationRepository.getValue().getCanGoBack()) {
             navigationRepository.getValue().goBack();
@@ -1381,6 +1384,9 @@ public class CustomPlaybackOverlayFragment extends Fragment implements LiveTvGui
     @Override
     public void onDestroy() {
         super.onDestroy();
+
+        // Fallback for error/configuration paths that destroy the player without closePlayer().
+        backgroundService.getValue().enable();
 
         // Show system bars
         WindowCompat.setDecorFitsSystemWindows(requireActivity().getWindow(), true);

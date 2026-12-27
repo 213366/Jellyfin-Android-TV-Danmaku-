@@ -612,8 +612,8 @@
     <string name="playback_buffer_auto">自动</string>
     <string name="playback_buffer_large">大</string>
     <string name="playback_buffer_extra_large">超大</string>
-    <string name="pref_burn_subtitles_when_transcoding">转码时插入字幕</string>
-    <string name="pref_burn_subtitles_when_transcoding_description">在转码过程中，始终将字幕刻录到视频中。这可以修复字幕同步问题，但禁用外挂字幕。</string>
+    <string name="pref_burn_subtitles_when_transcoding">服务端烧录字幕</string>
+    <string name="pref_burn_subtitles_when_transcoding_description">选中字幕时强制服务端转码并把字幕烧录进画面，可保留 ASS 样式，但会消耗服务器性能并可能影响跳转速度。</string>
     <string name="codec_level_warning">如果您的设备实际上不支持所选级别，则自动切换这可能会导致播放问题。</string>
     <string name="preference_codecs">媒体编解码器</string>
     <string name="preference_codecs_summary">覆盖设备报告的编解码器功能</string>
@@ -738,6 +738,7 @@
     <string name="danmaku_reload_note">简繁转换与 API 地址的修改将在关闭本菜单后重新加载弹幕生效。</string>
     <string name="danmaku_search_title">搜索弹幕</string>
     <string name="danmaku_search_action">搜索</string>
+    <string name="danmaku_search_remote_hint">遥控器：菜单键删除字符，向下键进入“搜索”按钮</string>
     <string name="danmaku_select_anime">选择节目</string>
     <string name="danmaku_select_episode">选择剧集</string>
     <string name="danmaku_loaded_toast">已加载 %1$d 条弹幕：%2$s</string>

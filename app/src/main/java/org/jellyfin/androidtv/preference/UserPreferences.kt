@@ -294,7 +294,7 @@ class UserPreferences(context: Context) : SharedPreferenceStore(
 		var assDirectPlay = booleanPreference("libass_enabled", false)
 
 		/**
-		 * Always burn in subtitles when transcoding.
+		 * Force server-side transcoding and subtitle burn-in whenever subtitles are selected.
 		 */
 		var subtitlesBurnDuringTranscode = booleanPreference("subtitles_burn_during_transcode", false)
 

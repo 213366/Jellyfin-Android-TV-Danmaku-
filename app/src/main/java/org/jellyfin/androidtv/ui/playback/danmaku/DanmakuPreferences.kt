@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import org.jellyfin.androidtv.BuildConfig
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
@@ -13,7 +14,14 @@ data class SavedDanmakuMatch(
     val episodeId: Long,
     val animeTitle: String,
     val episodeTitle: String,
-)
+    /** 同一集在 misaka 中由其他弹幕源提供的 episodeId。 */
+    val relatedEpisodeIds: List<Long> = emptyList(),
+    /** 是否已经尝试过查找同一集的其他弹幕源。 */
+    val multiSourceResolved: Boolean = false,
+) {
+    val allEpisodeIds: List<Long>
+        get() = (listOf(episodeId) + relatedEpisodeIds).distinct()
+}
 
 /**
  * 弹幕相关设置与匹配记忆，独立于应用主设置存储。
@@ -102,15 +110,33 @@ class DanmakuPreferences(context: Context) {
                 episodeId = obj.getLong("episodeId"),
                 animeTitle = obj.getString("animeTitle"),
                 episodeTitle = obj.getString("episodeTitle"),
+                relatedEpisodeIds = obj.optJSONArray("relatedEpisodeIds")?.let { array ->
+                    buildList {
+                        for (index in 0 until array.length()) {
+                            array.optLong(index)
+                                .takeIf { id -> id > 0 }
+                                ?.let(::add)
+                        }
+                    }
+                }.orEmpty(),
+                multiSourceResolved = obj.optBoolean("multiSourceResolved", false),
             )
         }.getOrNull()
     }
 
     fun saveEpisode(episodeKey: String, match: SavedDanmakuMatch) {
+        val relatedEpisodeIds = JSONArray().apply {
+            match.relatedEpisodeIds
+                .filter { episodeId -> episodeId != match.episodeId }
+                .distinct()
+                .forEach(::put)
+        }
         val json = JSONObject()
             .put("episodeId", match.episodeId)
             .put("animeTitle", match.animeTitle)
             .put("episodeTitle", match.episodeTitle)
+            .put("relatedEpisodeIds", relatedEpisodeIds)
+            .put("multiSourceResolved", match.multiSourceResolved)
             .toString()
         prefs.edit { putString(KEY_PREFIX_EPISODE + episodeKey, json) }
     }
@@ -192,6 +218,6 @@ class DanmakuPreferences(context: Context) {
         private const val KEY_PREFIX_EPISODE = "danmaku_episode_"
         private const val KEY_PREFIX_OFFSET = "danmaku_offset_"
         private const val KEY_MATCH_SCHEMA = "danmaku_match_schema"
-        private const val MATCH_SCHEMA_VERSION = "misaka_v1"
+        private const val MATCH_SCHEMA_VERSION = "misaka_v2"
     }
 }

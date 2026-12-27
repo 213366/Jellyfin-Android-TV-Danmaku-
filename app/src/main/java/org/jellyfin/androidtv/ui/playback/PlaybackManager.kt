@@ -96,6 +96,15 @@ class PlaybackManager(
 		options: VideoOptions,
 		startTimeTicks: Long
 	) = runCatching {
+		// A null subtitle index means automatic selection, while -1 explicitly disables subtitles.
+		// Only force transcoding when subtitles are selected (or will be selected automatically).
+		val shouldBurnInSubtitles = options.alwaysBurnInSubtitleWhenTranscoding && options.subtitleStreamIndex != -1
+		if (shouldBurnInSubtitles) {
+			// Keep the options in sync with the request so createStreamInfo() also treats this as transcoding.
+			options.enableDirectPlay = false
+			options.enableDirectStream = false
+		}
+
 		val response = withContext(Dispatchers.IO) {
 			api.mediaInfoApi.getPostedPlaybackInfo(
 				itemId = requireNotNull(options.itemId) { "Item id cannot be null" },
@@ -108,10 +117,10 @@ class PlaybackManager(
 					maxAudioChannels = options.maxAudioChannels,
 					audioStreamIndex = options.audioStreamIndex.takeIf { it != null && it >= 0 },
 					subtitleStreamIndex = options.subtitleStreamIndex,
-					allowVideoStreamCopy = true,
+					allowVideoStreamCopy = !shouldBurnInSubtitles,
 					allowAudioStreamCopy = true,
 					autoOpenLiveStream = true,
-					alwaysBurnInSubtitleWhenTranscoding = options.alwaysBurnInSubtitleWhenTranscoding,
+					alwaysBurnInSubtitleWhenTranscoding = shouldBurnInSubtitles,
 				)
 			).content
 		}

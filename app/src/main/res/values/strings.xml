@@ -581,8 +581,8 @@
     <string name="fast_forward">Fast forward</string>
     <string name="rewind">Rewind</string>
     <string name="preference_enable_pgs">Direct play PGS subtitles</string>
-    <string name="pref_burn_subtitles_when_transcoding">Burn in subtitles when transcoding</string>
-    <string name="pref_burn_subtitles_when_transcoding_description">Always burn subtitles into the video during transcoding. This can fix subtitle sync issues but disables subtitle customization.</string>
+    <string name="pref_burn_subtitles_when_transcoding">Burn subtitles on the server</string>
+    <string name="pref_burn_subtitles_when_transcoding_description">Force server transcoding and burn the selected subtitles into the picture. This preserves ASS styling but uses server CPU or GPU and may reduce seeking performance.</string>
     <string name="speech_error_no_permission">No permission to use the microphone. Please enable it in system settings.</string>
     <string name="speech_error_unavailable">Speech recognition is unavailable on your device.</string>
     <string name="speech_error_unknown">An unexpected error occurred during speech recognition.</string>
@@ -749,6 +749,7 @@
     <string name="danmaku_reload_note">Chinese conversion and API address changes are applied by reloading danmaku when this menu closes.</string>
     <string name="danmaku_search_title">Search danmaku</string>
     <string name="danmaku_search_action">Search</string>
+    <string name="danmaku_search_remote_hint">Remote: Menu deletes a character; Down moves to Search</string>
     <string name="danmaku_select_anime">Select show</string>
     <string name="danmaku_select_episode">Select episode</string>
     <string name="danmaku_loaded_toast">Loaded %1$d danmaku: %2$s</string>

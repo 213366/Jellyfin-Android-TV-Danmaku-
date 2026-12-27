@@ -44,10 +44,12 @@ android {
 	}
 
 	signingConfigs {
-		val keystoreFile = getProperty("keystore.file")
-		val keystorePassword = getProperty("keystore.password")
-		val signingKeyAlias = getProperty("signing.key.alias")
-		val signingKeyPassword = getProperty("signing.key.password")
+		// TV releases deliberately use a dedicated key so the phone signing key
+		// is never shared with another application.
+		val keystoreFile = getProperty("tv.keystore.file")
+		val keystorePassword = getProperty("tv.keystore.password")
+		val signingKeyAlias = getProperty("tv.signing.key.alias")
+		val signingKeyPassword = getProperty("tv.signing.key.password")
 
 		if (keystoreFile != null && keystorePassword != null && signingKeyAlias != null && signingKeyPassword != null) {
 			create("release") {

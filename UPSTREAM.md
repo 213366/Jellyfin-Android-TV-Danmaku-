@@ -23,6 +23,7 @@
 
 | 日期 | 上游基线 | 产品版本 | 产物 | 结果 |
 | --- | --- | --- | --- | --- |
+| 2026-12-27 | `upstream/master` `e846f60b8`（2026-10-19） | 1.2.8 | `danmaku-jellyfintv-v1.2.8-public.apk`（30.2 MB，SHA-256 前 16 位 `094DBFCF272D358D`） | 同步工作区最新改动：同集多弹幕源、手动搜索与键盘交互优化；改用独立 release 密钥签名，`assemblePublicRelease`、R8、lint-vital 与签名校验通过，public 不含 Token |
 | 2026-10-20 | `upstream/master` `e846f60b8`（2026-10-19） | 1.2.2 | `danmaku-jellyfintv-v1.2.2-personal.apk`（51.5 MB，`E6705839C1EF93F8`）/ `danmaku-jellyfintv-v1.2.2-public.apk`（51.5 MB，`4592108B41BEE728`） | rebase 最新上游（130 个提交，41 个非翻译）；public 不含 Token；两套 debug 编译、签名通过 |
 | 2026-10-20 | `upstream/master` `3d087faa0`（2026-09-13） | 1.2.1 | `danmaku-jellyfintv-v1.2.1-personal.apk`（51.5 MB，`C5FB551E82A0488E`）/ `danmaku-jellyfintv-v1.2.1-public.apk`（51.5 MB，`10D8AB6DCE90A65B`） | 新增 personal/public 构建变体；public 不含 Token 并带首次配置，personal 由 `local.properties` 预注入；两套 debug 均编译、签名通过 |
 | 2026-10-20 | `upstream/master` `3d087faa0`（2026-09-13） | 1.2.0 | `danmaku-jellyfintv-v1.2.0.apk`（55.0 MB，SHA-256 前 16 位 `214FEB970B50951D`） | 弹幕源切换为自建 misaka（`match` + `comment`），移除 dandanplay/服务端 XML 分支；`assembleDebug` 通过 |
@@ -36,8 +37,7 @@
 ```bash
 git fetch upstream --tags
 git rebase upstream/master          # 冲突通常集中在 AppModule.kt 的 import 区
-./gradlew :app:assemblePersonalDebug
-./gradlew :app:assemblePublicDebug
+./gradlew :app:assemblePublicRelease
 git push --force-with-lease origin danmaku
 ```
 
@@ -45,16 +45,16 @@ git push --force-with-lease origin danmaku
 
 - 编译环境：JDK 21（`~/.gradle/jdks` 已缓存）、Android SDK platform 37。
 - 产物：
-  - personal：`app/build/outputs/apk/personal/debug/danmaku-jellyfintv-v<版本>-personal-debug.apk`
-  - public：`app/build/outputs/apk/public/debug/danmaku-jellyfintv-v<版本>-public-debug.apk`
-- 版本号：`gradle.properties` 的 `jellyfin.version`（当前 `v1.2.2`）。
+  - personal 调试：`app/build/outputs/apk/personal/debug/danmaku-jellyfintv-v<版本>-personal-debug.apk`
+  - public release：`app/build/outputs/apk/public/release/danmaku-jellyfintv-v<版本>-public-release.apk`
+- 版本号：`gradle.properties` 的 `jellyfin.version`（当前 `v1.2.8`）。
 - 构建变体：
   - `personal`：`applicationId=org.jellyfin.androidtv.debug`，从 `local.properties` 的 `misaka.api.base`（或环境变量 `MISAKA_API_BASE`）注入 Token。**只在本机使用，不提交、不上传公开 Release。**
-  - `public`：`applicationId=org.jellyfin.androidtv.public.debug`，`MISAKA_API_BASE_URL` 固定为空；首次播放时弹配置框，用户填写自己的 misaka 地址和 Token。可以公开分发。
+  - `public` release：`applicationId=org.jellyfin.androidtv.public`，`MISAKA_API_BASE_URL` 固定为空；首次播放时弹配置框，用户填写自己的 misaka 地址和 Token，非 debuggable。可以公开分发。
 - Token 安全：`local.properties` 已被 gitignore，Token 不进入源码；personal APK 本身仍包含 Token，不能公开分发。public APK 已用 dex 扫描确认不含 Token。
-- TV 的 `app_id` / 搜索 provider authority 通过 `androidComponents.onVariants` 按最终 `applicationId` 写入，public 包的 authority 为 `org.jellyfin.androidtv.public.debug.content`。
-- 签名：目前使用 Android **调试签名**（与 1.0.0 一致），personal 包名 `org.jellyfin.androidtv.debug`，可与 public 包同时安装。
-  若改用自有密钥的 release 签名，包名与签名都会变，需要先卸载旧版再安装。
+- TV 的 `app_id` / 搜索 provider authority 通过 `androidComponents.onVariants` 按最终 `applicationId` 写入，public release 包的 authority 为 `org.jellyfin.androidtv.public.content`。
+- 签名：public release 使用**独立的 TV 专用密钥**，不与手机端共用。属性名是 `tv.keystore.file` / `tv.keystore.password` / `tv.signing.key.alias` / `tv.signing.key.password`，与密钥文件一起放在仓库外。
+- v1.2.2 及更早的公开 TV 包使用调试签名且为 debuggable，已下架。v1.2.8 起使用独立 release 签名与新的包名 `org.jellyfin.androidtv.public`，可与旧调试包并存；确认不再需要旧版后可卸载旧包。
 
 ## 缓冲策略：本项目覆盖上游档位（有意保留）
 
@@ -88,7 +88,7 @@ git push --force-with-lease origin danmaku
 | 附件 | **只上传 public 包**：`danmaku-jellyfintv-v<版本>-public.apk`；personal 包含 Token，禁止上传 |
 | 说明 | 双语，含本版跟版记录与安装注意事项 |
 
-已发布：`v1.0.0`（2026-07-21，指向 `main`）、`v1.1.1`（2026-09-15，指向 `danmaku`）。
+已发布：`v1.2.8`。早期调试签名版本 `v1.0.0`、`v1.1.1`、`v1.2.2` 已下架。
 
 发布用的是仓库 owner 的 GitHub OAuth 凭据（本机由 Git 凭据管理器保存），调用 REST API 完成；没有安装 `gh` CLI，用 `Invoke-RestMethod` 即可，无需额外配置。
 

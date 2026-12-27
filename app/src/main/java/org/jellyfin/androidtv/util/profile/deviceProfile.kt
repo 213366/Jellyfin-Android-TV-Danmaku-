@@ -104,6 +104,7 @@ fun createDeviceProfile(
 	downMixAudio = userPreferences[UserPreferences.audioBehaviour] == AudioBehavior.DOWNMIX_TO_STEREO,
 	assDirectPlay = userPreferences[UserPreferences.assDirectPlay],
 	pgsDirectPlay = userPreferences[UserPreferences.pgsDirectPlay],
+	burnInSubtitles = userPreferences[UserPreferences.subtitlesBurnDuringTranscode],
 	userAVCLevel = userPreferences[UserPreferences.userAVCLevel].level,
 	userHEVCLevel = userPreferences[UserPreferences.userHEVCLevel].level,
 	forceEnabledHdr = userPreferences.getHdrRangeTypesFor(HdrOverrideMode.ENABLE),
@@ -123,7 +124,8 @@ fun createDeviceProfile(
 	userAVCLevel: Int?,
 	userHEVCLevel: Int?,
 	forceEnabledHdr: Set<VideoRangeType>,
-	forceDisabledHdr: Set<VideoRangeType>
+	forceDisabledHdr: Set<VideoRangeType>,
+	burnInSubtitles: Boolean = false,
 ) = buildDeviceProfile {
 	val allowedAudioCodecs = when {
 		downMixAudio -> downmixSupportedAudioCodecs
@@ -558,12 +560,12 @@ fun createDeviceProfile(
 	/// Subtitle profiles
 	// Jellyfin server only supports WebVTT subtitles in HLS, other text subtitles will be converted to WebVTT
 	// which we do not want so only allow delivery over HLS for WebVTT subtitles
-	subtitleProfile(Codec.Subtitle.VTT, embedded = true, hls = true, external = true)
-	subtitleProfile(Codec.Subtitle.WEBVTT, embedded = true, hls = true, external = true)
+	subtitleProfile(Codec.Subtitle.VTT, embedded = true, hls = true, external = true, encode = burnInSubtitles)
+	subtitleProfile(Codec.Subtitle.WEBVTT, embedded = true, hls = true, external = true, encode = burnInSubtitles)
 
-	subtitleProfile(Codec.Subtitle.SRT, embedded = true, external = true)
-	subtitleProfile(Codec.Subtitle.SUBRIP, embedded = true, external = true)
-	subtitleProfile(Codec.Subtitle.TTML, embedded = true, external = true)
+	subtitleProfile(Codec.Subtitle.SRT, embedded = true, external = true, encode = burnInSubtitles)
+	subtitleProfile(Codec.Subtitle.SUBRIP, embedded = true, external = true, encode = burnInSubtitles)
+	subtitleProfile(Codec.Subtitle.TTML, embedded = true, external = true, encode = burnInSubtitles)
 
 	// Not all subtitles can be loaded standalone by the player
 	subtitleProfile(Codec.Subtitle.DVBSUB, embedded = true, encode = true)
